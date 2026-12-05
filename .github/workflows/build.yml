@@ -24,14 +24,17 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Extract Uploaded Project ZIP (if present)
+      - name: Extract Latest Project ZIP (if present)
         shell: bash
         run: |
           shopt -s nullglob
-          for z in *.zip; do
-            echo "Extracting $z..."
-            unzip -q -o "$z"
-          done
+          ZIPS=(*.zip)
+          if [ ${#ZIPS[@]} -gt 0 ]; then
+            LATEST_ZIP=$(printf '%s\n' "${ZIPS[@]}" | sort -V | tail -n 1)
+            echo "Found ${#ZIPS[@]} ZIP(s); extracting latest: $LATEST_ZIP"
+            rm -rf jarvis-android-main
+            unzip -q -o "$LATEST_ZIP"
+          fi
 
       - name: Locate Android Project Directory
         id: project_dir
